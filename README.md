@@ -1,27 +1,63 @@
 # noctalia-nixos-updates
 
 Development repo for the Noctalia plugin [`dmopp/nixos-updates`](nixos-updates/README.md):
-pending flake input, package and Flatpak updates on NixOS, like `apt list --upgradable`.
+what an update of a NixOS system would bring, like `apt list --upgradable`.
+
+The plugin shows:
+
+- flake inputs with new commits, and inputs pinned with
+  [tack](https://github.com/manic-systems/tack) (`.tack/pins.lock.json`);
+- the package versions that change with them: `environment.systemPackages`, the
+  kernel and Home Manager packages;
+- pending Flatpak updates;
+- on request, the download size of the update, plus a restart hint, the free
+  space of the Nix store and a **Clean up** button.
+
+Checking changes nothing: the updated locks go to the plugin's data directory,
+and nothing is built or installed. The details are in the
+[plugin README](nixos-updates/README.md).
+
+## Layout
 
 - `nixos-updates/` - the plugin, laid out for
   [noctalia-dev/community-plugins](https://github.com/noctalia-dev/community-plugins)
   (submit that directory as is).
 - `i18n/de.json` - German strings. Community plugins ship `translations/en.json`
   only; other languages go through [Noctalia Translate](https://i18n.noctalia.dev),
-  so enter these there once the plugin is merged.
+  so enter these there.
+- `tests/` - tests, not part of the plugin directory.
 
-Local use:
+## Versions
+
+| Version | Where | What |
+| --- | --- | --- |
+| 1.3.0 | this repo | tack pins: checked like flake inputs, the **Update** button runs in the flake directory |
+| 1.2.3 | community-plugins | optional `path:` flake, symlinked flake directory (`/etc/nixos`) |
+| 1.2.0 | community-plugins | **Clean up**, restart hint, download estimate, Home Manager |
+
+## Local use
 
 ```sh
 noctalia msg plugins source add nixos-updates-local path ~/coding-projects/noctalia-nixos-updates
 noctalia msg plugins enable dmopp/nixos-updates
 ```
 
-Tests of the comparisons (not part of the plugin directory):
+## Tests
+
+Comparisons and the update command (Luau unit tests):
 
 ```sh
 nix shell nixpkgs#luau -c luau tests/diff.luau
 nix shell nixpkgs#luau -c luau tests/service.luau
+```
+
+tack support end to end, in a throwaway `nixos/nix` container, so the host's
+Nix store and configuration stay untouched: a flake whose nixpkgs is a tack
+pin, checked with and without `tack`, in Git and `path:` mode, with the
+download estimate and the update command.
+
+```sh
+podman run --rm -v "$PWD":/plugin:ro,Z -v "$PWD"/tests/tack-container.sh:/run.sh:ro,Z docker.io/nixos/nix:latest bash /run.sh
 ```
 
 Written with help from Claude Code.
