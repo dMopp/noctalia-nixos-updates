@@ -162,7 +162,7 @@
       "label": "Terminal-Befehl"
     },
     "update_command": {
-      "description": "Läuft über den Aktualisieren-Knopf im Panel in einem Terminal, z. B.: nix flake update --flake /etc/nixos && sudo nixos-rebuild switch --flake /etc/nixos && flatpak update -y. Leer: kein Aktualisieren-Knopf.",
+      "description": "Läuft über den Aktualisieren-Knopf im Panel in einem Terminal, z. B.: nix flake update --flake /etc/nixos && sudo nixos-rebuild switch --flake /etc/nixos && flatpak update -y. Mit tack-Pins (.tack im Flake-Verzeichnis) läuft er im Flake-Verzeichnis, damit ein einfaches tack update sie findet. Leer: kein Aktualisieren-Knopf.",
       "label": "Update-Befehl"
     }
   },

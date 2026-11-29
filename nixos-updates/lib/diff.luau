@@ -16,6 +16,18 @@ function M.terminalCommand(terminal, cmd)
 	return "systemd-run --user --scope --collect --quiet " .. terminal .. " sh -lc " .. M.quote(cmd)
 end
 
+-- The update command as the Update button runs it. tack finds its pins from the
+-- working directory upwards, and the terminal starts in the home directory, so
+-- with tack pins the command runs in the flake directory: a plain `tack update`
+-- (or `sudo tack update`, sudo keeps the directory) then finds them. Without
+-- tack the command runs as it always did.
+function M.updateCommand(cmd, flakeDir, tack)
+	if not tack or flakeDir == nil or flakeDir == "" then
+		return cmd
+	end
+	return "cd " .. M.quote(flakeDir) .. " || exit 1\n" .. cmd
+end
+
 -- Links come from flake.lock and package metadata, i.e. from whoever controls
 -- an input. Only plain http(s) URLs pass: a host, then a port, path, query or
 -- fragment. That rules out file://, local paths, a leading dash xdg-open could

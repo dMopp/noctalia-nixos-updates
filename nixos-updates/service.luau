@@ -434,7 +434,9 @@ local function runUpdate()
 		noctalia.openSettings()
 		return
 	end
-	runInTerminal(cmd)
+	local flake = flakeDir()
+	local tack = flake ~= "" and validFlakeDir(flake) and noctalia.fileExists(flake .. "/.tack/pins.lock.json")
+	runInTerminal(diff.updateCommand(cmd, flake, tack))
 end
 
 -- The plugin's own cleanup script, the same on every system (see its header).

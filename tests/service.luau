@@ -30,4 +30,14 @@ check("prefix keeps its own quoting",
 	diff.terminalCommand("'/path/to/my terminal' --class test", "true"),
 	"systemd-run --user --scope --collect --quiet '/path/to/my terminal' --class test sh -lc 'true'")
 
+-- The update command runs in the flake directory only with tack pins.
+check("update without tack", diff.updateCommand("nrs --update", "/etc/nixos", false), "nrs --update")
+check("update with tack", diff.updateCommand("tack update && sudo nixos-rebuild switch", "/etc/nixos", true),
+	"cd '/etc/nixos' || exit 1\ntack update && sudo nixos-rebuild switch")
+check("update with tack, odd directory", diff.updateCommand("tack update", "/home/a/it's here", true),
+	"cd '/home/a/it'\\''s here' || exit 1\ntack update")
+check("update without flake", diff.updateCommand("flatpak update", "", true), "flatpak update")
+check("update in terminal", diff.terminalCommand("kitty -e", diff.updateCommand("tack update", "/etc/nixos", true)),
+	"systemd-run --user --scope --collect --quiet kitty -e sh -lc 'cd '\\''/etc/nixos'\\'' || exit 1\ntack update'")
+
 print(failed == 0 and "all tests passed" or (tostring(failed) .. " failed"))

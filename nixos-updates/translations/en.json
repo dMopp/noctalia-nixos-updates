@@ -162,7 +162,7 @@
       "label": "Terminal command"
     },
     "update_command": {
-      "description": "Runs in a terminal from the panel's Update button, for example: nix flake update --flake /etc/nixos && sudo nixos-rebuild switch --flake /etc/nixos && flatpak update -y. Empty: no Update button.",
+      "description": "Runs in a terminal from the panel's Update button, for example: nix flake update --flake /etc/nixos && sudo nixos-rebuild switch --flake /etc/nixos && flatpak update -y. With tack pins (.tack in the flake directory) it runs in the flake directory, so a plain tack update finds them. Empty: no Update button.",
       "label": "Update command"
     }
   },

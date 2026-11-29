@@ -144,9 +144,14 @@ exists, the plugin checks those pins too, with nothing to set:
   panel says so and checks only the flake inputs.
 
 `tack look` shows the same drift, but as text and without a lock to evaluate,
-so the plugin cannot tell from it which package versions change. Set
-**Update command** to include `tack update`, for example
-`cd /etc/nixos && tack update && sudo nixos-rebuild switch --flake /etc/nixos`.
+so the plugin cannot tell from it which package versions change.
+
+Set **Update command** to include `tack update`, for example
+`tack update && sudo nixos-rebuild switch --flake /etc/nixos`. tack looks for
+its pins from the working directory upwards, and the terminal would start in
+your home directory, so with tack pins the **Update** button runs the command
+in `<flake_dir>`. If `.tack` belongs to root, use `sudo tack update` (sudo keeps
+the directory).
 
 ## Settings
 
@@ -161,7 +166,7 @@ Plugin settings:
 | `home_configuration` | `string` | `""` | Advanced. Name under `homeConfigurations` of a standalone Home Manager configuration in the same flake, compared too. Not needed for Home Manager as a NixOS module. |
 | `check_flatpak` | `bool` | `true` | List pending Flatpak updates of the system and user installations. |
 | `check_interval_hours` | `int` | `6` | Hours between two checks (1-168). After a failed check at most 15 minutes. |
-| `update_command` | `string` | `""` | Shell command for the **Update** button, run in a terminal when you press it, never on its own. Empty: the button opens the settings instead. |
+| `update_command` | `string` | `""` | Shell command for the **Update** button, run in a terminal when you press it, never on its own. With [tack pins](#tack-pins) it runs in `flake_dir`. Empty: the button opens the settings instead. |
 | `cleanup_button` | `bool` | `true` | Show the **Clean up** button, see [Cleaning up](#cleaning-up). |
 | `terminal` | `string` | `""` | Terminal command the **Update** and **Clean up** buttons start their command with, e.g. `kitty --class nixos-updates -e`. Include the option your terminal needs to run a command. Give it its own window class or app id, then match that in a compositor window rule to float it without affecting other terminals. Empty: Noctalia's default terminal. |
 | `github_token_file` | `file` | `""` | Optional. Path to a file with a GitHub token, see [GitHub rate limit](#github-rate-limit). The token itself never goes into the settings. |
