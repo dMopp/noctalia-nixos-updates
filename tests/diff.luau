@@ -191,4 +191,59 @@ check("reboot bad input", diff.reboot({ "a" }), nil)
 check("concat", #diff.concat({ 1, 2 }, { 3 }), 3)
 check("concat missing", #diff.concat(nil, { 3 }), 1)
 
+-- tack pins (.tack/pins.lock.json)
+local oldPins = {
+	["$declared"] = {
+		nixpkgs = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz",
+		tool = "github:o/tool/release-1",
+		lab = "gitlab:g/lab",
+		frozen = "github:o/frozen",
+		root = "github:o/root",
+	},
+	nixpkgs = { type = "tarball", url = "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1.aaaaaaa/nixexprs.tar.xz", rev = "aaaaaaaaaa", narHash = "h1", lastModified = 100 },
+	tool = { type = "github", owner = "o", repo = "tool", rev = "1111111111", narHash = "h1", lastModified = 100 },
+	lab = { type = "gitlab", owner = "g", repo = "lab", host = "git.example.org", rev = "3333333333", narHash = "h1" },
+	frozen = { type = "github", owner = "o", repo = "frozen", rev = "5555555555", narHash = "h1" },
+	root = { type = "github", owner = "o", repo = "root", rev = "7777777777", narHash = "h1" },
+}
+local newPins = {
+	["$declared"] = oldPins["$declared"],
+	nixpkgs = { type = "tarball", url = "https://releases.nixos.org/nixos/unstable/nixos-26.11pre2.bbbbbbb/nixexprs.tar.xz", rev = "bbbbbbbbbb", narHash = "h2", lastModified = 200 },
+	tool = { type = "github", owner = "o", repo = "tool", rev = "2222222222", narHash = "h2", lastModified = 200 },
+	lab = { type = "gitlab", owner = "g", repo = "lab", host = "git.example.org", rev = "4444444444", narHash = "h2" },
+	frozen = oldPins.frozen,
+	root = { type = "github", owner = "o", repo = "root", rev = "8888888888", narHash = "h2" },
+}
+local function rowsByName(rows)
+	local out = {}
+	for _, row in ipairs(rows or {}) do
+		out[row.name] = row
+	end
+	return out
+end
+local pinRows = diff.pins(oldPins, newPins, { "lab" })
+byName = rowsByName(pinRows)
+check("pin count (unchanged and ignored out)", #pinRows, 3)
+check("pin marked", byName.tool.tack, true)
+check("pin source with ref", byName.tool.source, "tack · github:o/tool/release-1")
+check("pin revs", byName.tool.oldRev .. ">" .. byName.tool.newRev, "1111111>2222222")
+check("pin dates", byName.tool.oldDate .. ">" .. byName.tool.newDate, "100>200")
+check("pin compare", byName.tool.url, "https://github.com/o/tool/compare/1111111111...2222222222")
+check("pin tarball source", byName.nixpkgs.source, "tack · https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz")
+check("pin tarball rev", byName.nixpkgs.newRev, "bbbbbbb")
+check("pin tarball no compare", byName.nixpkgs.url, nil)
+check("pin named root", byName.root ~= nil and byName.root.newRev, "8888888")
+check("pin self-hosted compare", rowsByName(diff.pins(oldPins, newPins, {})).lab.url,
+	"https://git.example.org/g/lab/-/compare/3333333333...4444444444")
+check("pins without lock", diff.pins(nil, newPins, {}), nil)
+check("pins odd entries", #diff.pins({ x = "y", ["$declared"] = 1 }, { x = {} }, {}), 0)
+local mixed = diff.mergeInputs({ { name = "nixpkgs" }, { name = "b" } }, { { name = "nixpkgs", tack = true }, { name = "a", tack = true } })
+check("merge order", mixed[1].name .. " " .. mixed[2].name .. " " .. mixed[3].name .. " " .. mixed[4].name, "a b nixpkgs nixpkgs")
+check("merge flake input before pin", tostring(mixed[3].tack) .. ">" .. tostring(mixed[4].tack), "nil>true")
+check("merge one side", #diff.mergeInputs(nil, { { name = "a", tack = true } }), 1)
+check("merge none", diff.mergeInputs(nil, nil), nil)
+check("kind tack", #diff.inputsOfKind(mixed, true), 2)
+check("kind flake", #diff.inputsOfKind(mixed, false), 2)
+check("kind without rows", diff.inputsOfKind(nil, true), nil)
+
 print(failed == 0 and "all tests passed" or (tostring(failed) .. " failed"))

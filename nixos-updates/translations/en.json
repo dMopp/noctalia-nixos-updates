@@ -29,11 +29,12 @@
     "lock_rate_limit": "GitHub's API rate limit is reached, so updates could not be checked. The list shows the last known state. It resets within an hour; a token (see the settings) raises the limit.",
     "lock_stale": "Could not ask every flake input for its latest revision (no network?). The list shows the last known state.",
     "no_flake": "No flake.nix in {dir}",
-    "no_lock": "No flake.lock in {dir}",
+    "no_lock": "No flake.lock or .tack/pins.lock.json in {dir}",
     "no_nix": "nix is not on PATH",
     "not_started": "Could not start the update check",
     "open_failed": "Could not open the link",
     "step_failed": "{step} failed: {message}",
+    "tack_missing": "{dir} pins inputs with tack (.tack/pins.lock.json), but the tack command is not installed. Its pins are not checked; flake inputs are.",
     "token_format": "The first line of the token file is not a GitHub token. Not used: {path}",
     "token_in_flake": "The token file is inside the flake directory, from where Nix could copy it to the world-readable store. Not used: {path}",
     "token_missing": "Token file not found: {path}. Checking without a token.",
@@ -171,7 +172,8 @@
     "flatpak": "Flatpak",
     "home": "evaluating the Home Manager configuration",
     "lock": "flake update",
-    "size": "estimating the download size"
+    "size": "estimating the download size",
+    "tack": "tack update"
   },
   "widget": {
     "checked": "Checked",

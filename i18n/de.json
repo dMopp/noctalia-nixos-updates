@@ -29,7 +29,7 @@
     "lock_rate_limit": "GitHubs API-Limit ist erreicht, Updates konnten nicht geprüft werden. Die Liste zeigt den letzten bekannten Stand. Das Limit wird innerhalb einer Stunde zurückgesetzt; ein Token (siehe Einstellungen) hebt es an.",
     "lock_stale": "Nicht jeder Flake-Input konnte nach seinem neuesten Stand gefragt werden (kein Netz?). Die Liste zeigt den letzten bekannten Stand.",
     "no_flake": "Keine flake.nix in {dir}",
-    "no_lock": "Keine flake.lock in {dir}",
+    "no_lock": "Keine flake.lock und keine .tack/pins.lock.json in {dir}",
     "no_nix": "nix ist nicht im PATH",
     "not_started": "Update-Prüfung konnte nicht gestartet werden",
     "open_failed": "Link konnte nicht geöffnet werden",
@@ -39,7 +39,8 @@
     "token_missing": "Token-Datei nicht gefunden: {path}. Es wird ohne Token geprüft.",
     "token_mode": "Andere Benutzer könnten die Token-Datei lesen. Nicht verwendet, bis du chmod 600 darauf ausführst: {path}",
     "token_owner": "Die Token-Datei gehört einem anderen Benutzer. Nicht verwendet: {path}",
-    "untracked": "{file} wird nicht von Git verfolgt, und Nix liest ein Git-Repository nur mit verfolgten Dateien. Wenn du mit path: baust (nixos-rebuild --flake path:{dir}), schalte in den Einstellungen „Als path:-Flake auswerten“ ein; sonst nimm die Datei in Git auf."
+    "untracked": "{file} wird nicht von Git verfolgt, und Nix liest ein Git-Repository nur mit verfolgten Dateien. Wenn du mit path: baust (nixos-rebuild --flake path:{dir}), schalte in den Einstellungen „Als path:-Flake auswerten“ ein; sonst nimm die Datei in Git auf.",
+    "tack_missing": "{dir} pinnt Inputs mit tack (.tack/pins.lock.json), aber der Befehl tack ist nicht installiert. Die Pins werden nicht geprüft, Flake-Inputs schon."
   },
   "notify": {
     "body": {
@@ -171,7 +172,8 @@
     "flatpak": "Flatpak",
     "home": "Home-Manager-Konfiguration auswerten",
     "lock": "Flake-Update",
-    "size": "Download-Größe schätzen"
+    "size": "Download-Größe schätzen",
+    "tack": "tack-Update"
   },
   "widget": {
     "checked": "Geprüft",

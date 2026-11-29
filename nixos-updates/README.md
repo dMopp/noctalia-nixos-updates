@@ -26,6 +26,8 @@ the panel's **Update** button.
   `readlink`, `rm`, `sed`, `stat`, `tail`, `tr` (a shell, coreutils, diffutils,
   grep, sed).
 - Optional: `flatpak` for the Flatpak list; without it that section is left out.
+- Optional: `tack` for configurations that pin inputs with tack (see
+  [tack pins](#tack-pins)). Tested with tack 2.0.0.
 - `systemd-run` for the update process scope (part of any systemd-based Linux installation).
 - `systemctl`, `journalctl` and `nix-collect-garbage` for the **Clean up** button (systemd and Nix).
 - `df` for the free space of the Nix store (coreutils).
@@ -120,6 +122,31 @@ the packages it changes. While updates are pending the widget is a filled
 badge. An error turns the badge to the error color and crosses out the glyph
 (`package-off`; with a custom glyph, `alert-triangle`), as both colors can be
 alike in a wallpaper theme. The reason shows up in the tooltip and the panel.
+
+## tack pins
+
+A configuration can pin its inputs with [tack](https://github.com/manic-systems/tack)
+instead of, or next to, `flake.lock`. When `<flake_dir>/.tack/pins.lock.json`
+exists, the plugin checks those pins too, with nothing to set:
+
+- `tack update` runs on a copy of `.tack` in the plugin data directory
+  (`TACK_DIR` points it there, its undo history goes there too), so your pins,
+  lock and tack history stay as they are. Frozen pins stay frozen, as with
+  `tack update`.
+- Changed pins appear among the inputs, marked `tack` before their source.
+  `ignored_inputs` applies to pin names as well.
+- For the package comparison the updated pins are evaluated from a copy of the
+  flake source as Nix sees it (`nix flake prefetch`; with a Git repository only
+  tracked files), with the new `pins.lock.json`. Pins are no flake inputs, so
+  `--reference-lock-file` cannot swap them.
+- A flake whose inputs are all tack pins needs no `flake.lock`.
+- `tack` has to be installed (`programs.tack.enable = true;`). Without it the
+  panel says so and checks only the flake inputs.
+
+`tack look` shows the same drift, but as text and without a lock to evaluate,
+so the plugin cannot tell from it which package versions change. Set
+**Update command** to include `tack update`, for example
+`cd /etc/nixos && tack update && sudo nixos-rebuild switch --flake /etc/nixos`.
 
 ## Settings
 
@@ -275,7 +302,9 @@ noctalia msg plugin dmopp/nixos-updates:service all cleanup  # run the cleanup i
   can take longer than the 60 s limit of `runAsync`):
   1. `nix flake update --flake <flake_dir> --output-lock-file <data>/new.lock`
      resolves every input to its latest revision and writes the result to the
-     plugin data directory, not to `flake.lock`.
+     plugin data directory, not to `flake.lock`. With tack pins also
+     `TACK_DIR=<data>/tack/.tack tack update` on a copy of `.tack`, which gives
+     `<data>/pins-new.lock.json` (see [tack pins](#tack-pins)).
   2. `nix eval --json --no-write-lock-file --reference-lock-file <lock> '<flake_dir>#nixosConfigurations."<name>".config' --apply …`
      reads name, version, `meta.changelog` and `meta.homepage` of every
      `environment.systemPackages` entry and of `boot.kernelPackages.kernel`, once
@@ -284,7 +313,10 @@ noctalia msg plugin dmopp/nixos-updates:service all cleanup  # run the cleanup i
      like an update. When both locks are equal the second evaluation is skipped.
      The NixOS module of Home Manager adds `home.packages` of its users; with
      `home_configuration` the same runs for
-     `homeConfigurations."<name>".config.home.packages`.
+     `homeConfigurations."<name>".config.home.packages`. With changed tack
+     pins the second evaluation runs on `path:<data>/tree`, a copy of the flake
+     source from `nix flake prefetch --json <flake_dir>` with the new
+     `pins.lock.json`; the copy is removed after the check.
   3. Only on **Estimate download size** (`scripts/estimate.sh`):
      `nix build --dry-run --no-link … '<flake_dir>#nixosConfigurations."<name>".config.system.build.toplevel'`
      with the `new.lock` of the last check. Nothing is built; Nix asks the
@@ -320,20 +352,27 @@ noctalia msg plugin dmopp/nixos-updates:service all cleanup  # run the cleanup i
 - **CPU:** an evaluation of the NixOS configuration takes a few seconds to a
   minute, depending on the configuration; Nix's own caches make it much
   cheaper when neither the lock nor the configuration changed.
-- **Files read:** `<flake_dir>` through `nix`, directly `flake.lock`, the
+- **tack:** `tack update` fetches the pins' latest revisions the way it does
+  when you run it, with the GitHub token (if set) as `GITHUB_TOKEN` in its
+  environment only. It runs with your `nix.conf`; the overrides above apply to
+  the plugin's own `nix` calls.
+- **Files read:** `<flake_dir>` through `nix`, directly `flake.lock` and
+  `.tack/pins.lock.json` (copied with the rest of `.tack`), the
   optional token file, and
   `/var/lib/flatpak/.changed` and `~/.local/share/flatpak/.changed` (modification
   time only).
 - **Files written:** by the plugin only in its data directory
   (`noctalia.pluginDataDir()`, owner only): `new.lock`, `packages-old.json`,
   `packages-new.json`, `home-old.json`, `home-new.json`, `dry-run.txt`, `estimate.lock`, `flatpak-installed.tsv`, `flatpak-updates.tsv`, `stderr`
-  during a run, and `result.json` with the last result. `nix` also does what
+  during a run, and `result.json` with the last result. With tack pins also
+  `pins-new.lock.json`, and during a run `tack/` (the copy of `.tack` and
+  tack's history for it) and `tree/` (the copy of the flake source). `nix` also does what
   every flake command does: it copies `<flake_dir>` to the world-readable Nix
   store (for a Git repository only tracked files, otherwise the whole directory),
   stores fetched input sources there until the next garbage collection, and uses
   `~/.cache/nix`.
-- **Processes:** `sh scripts/check.sh` (with the `nix` and `flatpak` calls
-  above), `sh scripts/estimate.sh` on **Estimate download size**, `xdg-open <url>` on a click on a row with a changes link, and the
+- **Processes:** `sh scripts/check.sh` (with the `nix`, `tack` and `flatpak`
+  calls above), `sh scripts/estimate.sh` on **Estimate download size**, `xdg-open <url>` on a click on a row with a changes link, and the
   configured update command on **Update** and `sh scripts/cleanup.sh` on
   **Clean up**, each in a terminal (with `terminal` set,
   `systemd-run --user --scope --collect --quiet <terminal> sh -lc '<command>'`).
