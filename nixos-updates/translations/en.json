@@ -133,7 +133,7 @@
       "label": "Hide when up to date"
     },
     "highlight_color": {
-      "label": "Badge color with updates"
+      "label": "Highlight color with updates"
     },
     "home_configuration": {
       "description": "Name under homeConfigurations in the same flake, for example alice. Its home.packages are compared too. Home Manager as a NixOS module needs nothing here: its users' packages are included anyway. Empty: none.",

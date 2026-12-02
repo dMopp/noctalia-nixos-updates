@@ -66,15 +66,16 @@ local function render()
 		text = tostring(n)
 	end
 
-	-- Pending updates or an error: a filled badge. Accent colors of a wallpaper
-	-- theme are too alike for a mere text color to stand out in the bar.
-	local fill = nil
+	-- Pending updates or an error: glyph and count in the highlight color. The
+	-- widget draws no surface of its own: the plugin API cannot color Noctalia's
+	-- capsule, and a second surface inside it never matches the capsule's shape,
+	-- padding and radius, which the user configures per bar and per widget.
+	local foreground = nil
 	if hasErrors then
-		fill = "error"
+		foreground = "error"
 	elseif n > 0 or reboot then
-		fill = config("highlight_color", "tertiary")
+		foreground = config("highlight_color", "tertiary")
 	end
-	local foreground = fill ~= nil and "surface" or nil
 	-- The error color can be close to the update color in a wallpaper theme, so
 	-- an error also changes the glyph. A custom glyph has no crossed-out form.
 	if hasErrors then
@@ -84,23 +85,15 @@ local function render()
 		name = "refresh-alert"
 	end
 
-	-- Separate keys: a dropped prop does not reset on a retained node, so badge
-	-- and plain state must not share nodes.
-	local state = fill ~= nil and "badge" or "plain"
+	-- Separate keys: a dropped prop does not reset on a retained node, so
+	-- highlighted and plain state must not share nodes.
+	local state = foreground ~= nil and "highlight" or "plain"
 	local parts = { ui.glyph({ key = state .. "-glyph", name = name, color = foreground }) }
 	if text ~= "" then
-		table.insert(parts, ui.label({ key = state .. "-label", text = text, color = foreground, fontWeight = fill ~= nil and "bold" or nil }))
+		table.insert(parts, ui.label({ key = state .. "-label", text = text, color = foreground, fontWeight = foreground ~= nil and "bold" or nil }))
 	end
 	local container = barWidget.isVertical() and ui.column or ui.row
-	barWidget.render(container({
-		key = state,
-		gap = 4,
-		align = "center",
-		fill = fill,
-		radius = fill ~= nil and 8 or nil,
-		paddingH = fill ~= nil and 7 or nil,
-		paddingV = fill ~= nil and 2 or nil,
-	}, parts))
+	barWidget.render(container({ key = state, gap = 4, align = "center" }, parts))
 	barWidget.setTooltip(tooltip())
 end
 

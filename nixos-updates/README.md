@@ -3,7 +3,7 @@
 Shows what an update would bring, like `apt list --upgradable` on Debian:
 the flake inputs that have new commits, the package versions of your NixOS
 configuration that change with them (`brave 1.97.59 → 1.98.60`), and pending
-Flatpak updates. The bar widget shows the count as a filled badge, the panel
+Flatpak updates. The bar widget shows the count in a highlight color, the panel
 the details.
 
 Checking does not touch your configuration: `flake.lock` stays as it is, nothing
@@ -66,8 +66,8 @@ Above the lists, when they apply:
 - **Restart needed**: the running kernel, initrd or kernel modules are not the
   ones of the current system, so the last update takes full effect only after a
   restart. Read from `/run/booted-system` and `/run/current-system` once a
-  minute; the widget turns into a badge with a restart glyph when nothing else
-  is pending.
+  minute; the widget shows a restart glyph in the highlight color when nothing
+  else is pending.
 - **Download estimate**, on request only: **Estimate download size** asks
   `nix build --dry-run` what the updated system needs that is not in the Nix
   store yet: store paths to download with download and unpacked size, and
@@ -118,10 +118,11 @@ The count is the number of listed rows: package changes, Flatpak updates and
 inputs with new commits. An input counts on its own because a package built
 from it can get new commits without a new version number, so it would not show
 up as a package change. A nixpkgs bump therefore counts as one more on top of
-the packages it changes. While updates are pending the widget is a filled
-badge. An error turns the badge to the error color and crosses out the glyph
-(`package-off`; with a custom glyph, `alert-triangle`), as both colors can be
-alike in a wallpaper theme. The reason shows up in the tooltip and the panel.
+the packages it changes. While updates are pending, glyph and count take the
+highlight color. The widget draws no surface of its own, so it keeps the
+capsule style set for the bar. An error turns them to the error color and
+crosses out the glyph (`package-off`; with a custom glyph, `alert-triangle`),
+as both colors can be alike in a wallpaper theme. The reason shows up in the tooltip and the panel.
 
 ## tack pins
 
@@ -181,7 +182,7 @@ Widget settings:
 | `show_count` | `bool` | `true` | Show the number of updates |
 | `show_zero` | `bool` | `false` | Show `0` when up to date |
 | `hide_when_up_to_date` | `bool` | `false` | Hide the widget while nothing is pending and there is no error |
-| `highlight_color` | `color` | `tertiary` | Background of the badge while updates are pending (errors: `error`) |
+| `highlight_color` | `color` | `tertiary` | Color of glyph and count while updates are pending (errors: `error`) |
 
 ## GitHub rate limit
 
