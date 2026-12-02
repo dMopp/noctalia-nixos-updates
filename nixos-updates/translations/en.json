@@ -113,6 +113,10 @@
       "description": "Shows a Clean up button in the panel. It runs the system's own Nix cleanup (nix-gc.service and nix-optimise.service where NixOS has them, else only unused store paths, no generations) and removes unused Flatpak runtimes, in a terminal.",
       "label": "Clean up button"
     },
+    "fill_capsule": {
+      "description": "Fill the whole bar capsule with the highlight color instead of coloring glyph and count. Needs a Noctalia version whose plugins can set the capsule fill and a capsule of the widget's own; otherwise glyph and count are colored.",
+      "label": "Fill the capsule with updates"
+    },
     "flake_as_path": {
       "description": "Evaluate path:<flake directory> instead of the Git repository, like nixos-rebuild --flake path:…. Only if your configuration imports files Git does not track and you build it that way anyway: Nix then copies every file of the directory, untracked ones included, to the world-readable Nix store.",
       "label": "Evaluate as path: flake"

@@ -149,6 +149,13 @@ entry = "widget.luau"
   label_key = "settings.highlight_color.label"
   default = "tertiary"
 
+  [[widget.setting]]
+  key = "fill_capsule"
+  type = "bool"
+  label_key = "settings.fill_capsule.label"
+  description_key = "settings.fill_capsule.description"
+  default = false
+
 [[panel]]
 id = "panel"
 entry = "panel.luau"

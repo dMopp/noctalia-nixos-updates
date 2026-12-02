@@ -120,7 +120,10 @@ from it can get new commits without a new version number, so it would not show
 up as a package change. A nixpkgs bump therefore counts as one more on top of
 the packages it changes. While updates are pending, glyph and count take the
 highlight color. The widget draws no surface of its own, so it keeps the
-capsule style set for the bar. An error turns them to the error color and
+capsule style set for the bar. With **Fill the capsule with updates**, the
+capsule itself takes the color instead, where Noctalia lets plugins set the
+capsule fill (`barWidget.setCapsuleFill`) and the widget has a capsule of its
+own; elsewhere glyph and count are colored. An error turns them to the error color and
 crosses out the glyph (`package-off`; with a custom glyph, `alert-triangle`),
 as both colors can be alike in a wallpaper theme. The reason shows up in the tooltip and the panel.
 
@@ -183,6 +186,7 @@ Widget settings:
 | `show_zero` | `bool` | `false` | Show `0` when up to date |
 | `hide_when_up_to_date` | `bool` | `false` | Hide the widget while nothing is pending and there is no error |
 | `highlight_color` | `color` | `tertiary` | Color of glyph and count while updates are pending (errors: `error`) |
+| `fill_capsule` | `bool` | `false` | Fill the widget's capsule with that color instead; needs a Noctalia version with `barWidget.setCapsuleFill`, otherwise glyph and count are colored |
 
 ## GitHub rate limit
 

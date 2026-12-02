@@ -51,6 +51,11 @@ local function tooltip()
 	return rows
 end
 
+-- barWidget.setCapsuleFill and hasCapsule exist only in Noctalia versions with
+-- the capsule-fill plugin API; older ones keep the colored glyph and count.
+local canFillCapsule = barWidget.setCapsuleFill ~= nil and barWidget.hasCapsule ~= nil
+local capsuleSeen = nil
+
 local function render()
 	local n = tonumber(result.count) or 0
 	local hasErrors = #(result.errors or {}) > 0
@@ -66,15 +71,26 @@ local function render()
 		text = tostring(n)
 	end
 
-	-- Pending updates or an error: glyph and count in the highlight color. The
-	-- widget draws no surface of its own: the plugin API cannot color Noctalia's
-	-- capsule, and a second surface inside it never matches the capsule's shape,
+	-- Pending updates or an error: glyph and count in the highlight color, or,
+	-- with fill_capsule, the whole capsule. The widget draws no surface of its
+	-- own: a second surface inside the capsule never matches the capsule's shape,
 	-- padding and radius, which the user configures per bar and per widget.
-	local foreground = nil
+	local highlight = nil
 	if hasErrors then
-		foreground = "error"
+		highlight = "error"
 	elseif n > 0 or reboot then
-		foreground = config("highlight_color", "tertiary")
+		highlight = config("highlight_color", "tertiary")
+	end
+	local foreground = highlight
+	if canFillCapsule then
+		-- Only a capsule of the widget's own can take the fill (not a capsule
+		-- group, not capsule = false); elsewhere color glyph and count instead.
+		local filled = highlight ~= nil and config("fill_capsule", false) == true and barWidget.hasCapsule()
+		barWidget.setCapsuleFill(filled and highlight or nil)
+		if filled then
+			foreground = "surface"
+		end
+		capsuleSeen = barWidget.hasCapsule()
 	end
 	-- The error color can be close to the update color in a wallpaper theme, so
 	-- an error also changes the glyph. A custom glyph has no crossed-out form.
@@ -95,6 +111,17 @@ local function render()
 	local container = barWidget.isVertical() and ui.column or ui.row
 	barWidget.render(container({ key = state, gap = 4, align = "center" }, parts))
 	barWidget.setTooltip(tooltip())
+end
+
+-- Whether the widget has a capsule of its own can change without any update
+-- state changing (bar settings, capsule groups, the first layout after load).
+if canFillCapsule then
+	noctalia.setUpdateInterval(2000)
+	function update()
+		if config("fill_capsule", false) == true and barWidget.hasCapsule() ~= capsuleSeen then
+			render()
+		end
+	end
 end
 
 noctalia.state.watch(RESULT_KEY, function(value)

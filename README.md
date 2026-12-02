@@ -31,7 +31,7 @@ and nothing is built or installed. The details are in the
 
 | Version | Where | What |
 | --- | --- | --- |
-| 1.3.1 | this repo | the widget colors glyph and count instead of drawing a badge inside the capsule |
+| 1.3.1 | this repo | the widget colors glyph and count instead of drawing a badge inside the capsule; option to fill the capsule where Noctalia supports it |
 | 1.3.0 | this repo | tack pins: checked like flake inputs, the **Update** button runs in the flake directory |
 | 1.2.3 | community-plugins | optional `path:` flake, symlinked flake directory (`/etc/nixos`) |
 | 1.2.0 | community-plugins | **Clean up**, restart hint, download estimate, Home Manager |
