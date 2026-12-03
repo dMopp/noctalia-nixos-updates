@@ -92,8 +92,10 @@ flake (`homeConfigurations.<name>`) is compared too when you set
 Packages and Flatpaks come first, the inputs after.
 The compact panel shows at most eight rows in all; where it cuts the list, one
 button says how many updates are hidden and opens the details window
-("9 more · show all 17 updates", the same count as above). The maximize
-button in the header opens it as well: one table with name, installed and new
+("9 more · show all 17 updates", the same count as above). When everything
+fits, the same button sits under the list ("Show all 8 updates in the
+details") as long as an update is pending. The maximize button in the header
+opens it as well: one table with name, installed and new
 version and where to read the changes, plus a search field and a filter by
 kind.
 

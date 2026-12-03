@@ -2,8 +2,8 @@
 -- Panel: pending updates like `apt list --upgradable` - changed flake inputs
 -- with their revisions, the package versions that change with them, and
 -- Flatpak updates - plus buttons to check again and to run the update command.
--- All sections together show at most PREVIEW rows, then one button opens
--- the details window with everything.
+-- All sections together show at most PREVIEW rows; one button opens the
+-- details window with everything, whenever an update is pending.
 
 local diff = require("./lib/diff.luau")
 local view = require("./lib/view.luau")
@@ -180,6 +180,11 @@ function render()
 				budget -= shown
 				shownTotal += shown
 			end
+		end
+		-- Nothing cut (or the cut sections are collapsed): the details window
+		-- stays one click away, not only behind the maximize button.
+		if not buttonPlaced and count > 0 then
+			table.insert(body, moreButton(noctalia.trp("panel.show_all", count)))
 		end
 		if type(result.inputs) == "table" and type(result.packages) ~= "table" and #result.inputs > 0 then
 			table.insert(body, ui.label({ text = noctalia.tr("panel.no_package_list"), fontSize = 11, color = "on_surface_variant", maxLines = 3 }))

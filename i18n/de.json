@@ -91,6 +91,10 @@
     "reboot_kernel": "Neustart nötig: Kernel {installed} ist installiert, {running} läuft",
     "removed": "entfernt: {version}",
     "set_update_command": "Update-Befehl festlegen",
+    "show_all": {
+      "one": "Das Update in den Details anzeigen",
+      "other": "Alle {count} Updates in den Details anzeigen"
+    },
     "storage": "Nix-Store: {free} frei von {size} · {generations} Systemgenerationen",
     "title": "NixOS-Updates",
     "up_to_date": "Alles aktuell · geprüft {time}",
