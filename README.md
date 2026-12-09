@@ -1,5 +1,7 @@
 # noctalia-nixos-updates
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/zHqg7uDzJZ)
+
 Development repo for the Noctalia plugin [`dmopp/nixos-updates`](nixos-updates/README.md):
 what an update of a NixOS system would bring, like `apt list --upgradable`.
 
