@@ -1,5 +1,9 @@
 # noctalia-nixos-updates
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Noctalia plugin](https://img.shields.io/badge/Noctalia-plugin-8E7CC3)](https://github.com/noctalia-dev/community-plugins)
+[![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FdMopp%2Fnoctalia-nixos-updates%2Fmain%2Fnixos-updates%2Fplugin.toml&query=%24.version&label=version&prefix=v&color=orange)](nixos-updates/plugin.toml)
+[![Luau](https://img.shields.io/badge/Luau-00A2FF?logo=luau&logoColor=white)](https://luau.org)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/zHqg7uDzJZ)
 
 Development repo for the Noctalia plugin [`dmopp/nixos-updates`](nixos-updates/README.md):
