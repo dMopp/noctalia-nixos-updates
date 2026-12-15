@@ -246,4 +246,15 @@ check("kind tack", #diff.inputsOfKind(mixed, true), 2)
 check("kind flake", #diff.inputsOfKind(mixed, false), 2)
 check("kind without rows", diff.inputsOfKind(nil, true), nil)
 
+-- store facts
+check("closure size", diff.closureSize("/nix/store/abc-nixos-system-host-26.05\t  25696120312\n"), 25696120312)
+check("closure size, nothing", diff.closureSize(""), nil)
+check("closure size, error", diff.closureSize("error: path '/run/current-system' is not valid"), nil)
+check("generation", diff.generation("system-212-link\n"), 212)
+check("generation, absolute", diff.generation("/nix/var/nix/profiles/system-7-link"), 7)
+check("generation, store path", diff.generation("/nix/store/abc-nixos-system"), nil)
+check("du total", diff.duSize("118681122946\t/nix/store"), 118681122946)
+check("du other line", diff.duSize("du: cannot read directory"), nil)
+check("du done", diff.duSize("done"), nil)
+
 print(failed == 0 and "all tests passed" or (tostring(failed) .. " failed"))

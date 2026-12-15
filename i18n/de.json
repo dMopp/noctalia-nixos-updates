@@ -74,6 +74,9 @@
     "estimate_no_fetch": "Download: nichts, alles schon im Store",
     "estimate_running": "Ermittle Download-Größe … {seconds} s",
     "flatpak": "Flatpak-Updates: {count}",
+    "generation": "Generation {current} · {older} ältere",
+    "generation_closure": "Generation {current} · {older} ältere · System-Closure {closure}",
+    "generations": "{count} Systemgenerationen",
     "inputs": "Flake-Inputs mit neuen Commits: {count}",
     "more_updates": "{hidden} weitere · alle {count} Updates anzeigen",
     "never_checked": "Noch nicht geprüft",
@@ -95,7 +98,8 @@
       "one": "Das Update in den Details anzeigen",
       "other": "Alle {count} Updates in den Details anzeigen"
     },
-    "storage": "Nix-Store: {free} frei von {size} · {generations} Systemgenerationen",
+    "storage": "Nix-Store: {free} frei von {size}",
+    "storage_used": "Nix-Store: {used} belegt · {free} frei von {size}",
     "title": "NixOS-Updates",
     "up_to_date": "Alles aktuell · geprüft {time}",
     "update": "Aktualisieren"
@@ -160,6 +164,10 @@
     },
     "show_zero": {
       "label": "0 anzeigen wenn aktuell"
+    },
+    "store_size": {
+      "description": "Zeigt, wie viel Platz der ganze Nix-Store belegt. Dafür liest du jeden Store-Pfad, was bei einem großen Store eine Minute oder länger dauern kann; es läuft mit niedriger Priorität, erneut nur nach einer Änderung am Store und höchstens einmal pro Stunde, nach einem Aufräumen sofort.",
+      "label": "Store-Größe"
     },
     "terminal": {
       "description": "Terminal-Befehl, mit dem der Aktualisieren-Knopf den Update-Befehl startet, z. B.: kitty --class nixos-updates -e. Die Option, mit der dein Terminal einen Befehl ausführt, gehört dazu. Gib ihm eine eigene Window-Class oder App-ID und nutze sie in einer Window-Rule des Compositors, um es floaten zu lassen, ohne andere Terminals zu beeinflussen. Leer: Noctalias Standardterminal.",

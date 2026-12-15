@@ -217,16 +217,44 @@ function M.noteRows(notes)
 	return rows
 end
 
--- "Nix store: 1.0 TiB free of 1.8 TiB · 91 system generations", or nil.
+-- Store and system facts for the foot of both panels, one line each:
+-- "Nix store: 110.5 GiB used · 1.0 TiB free of 1.8 TiB" (used only with the
+-- store_size setting) and "Generation 212 · 128 older · system closure 23.9 GiB".
+function M.storageLines(system)
+	local lines = {}
+	if type(system) ~= "table" then
+		return lines
+	end
+	if system.size ~= nil then
+		table.insert(lines, noctalia.tr(system.store ~= nil and "panel.storage_used" or "panel.storage", {
+			used = M.bytes(system.store),
+			free = M.bytes(system.free),
+			size = M.bytes(system.size),
+		}))
+	end
+	if system.generation ~= nil then
+		table.insert(lines, noctalia.tr(system.closure ~= nil and "panel.generation_closure" or "panel.generation", {
+			current = tostring(system.generation),
+			older = tostring(system.older or 0),
+			closure = M.bytes(system.closure),
+		}))
+	elseif system.generations ~= nil then
+		table.insert(lines, noctalia.tr("panel.generations", { count = tostring(system.generations) }))
+	end
+	return lines
+end
+
+-- The lines above as small labels, or nil without any.
 function M.storage(system)
-	if type(system) ~= "table" or system.size == nil then
+	local lines = M.storageLines(system)
+	if #lines == 0 then
 		return nil
 	end
-	return noctalia.tr("panel.storage", {
-		free = M.bytes(system.free),
-		size = M.bytes(system.size),
-		generations = tostring(system.generations or 0),
-	})
+	local labels = {}
+	for _, text in ipairs(lines) do
+		table.insert(labels, ui.label({ text = text, fontSize = 11, color = "on_surface_variant", maxLines = 1 }))
+	end
+	return ui.column({ gap = 2 }, labels)
 end
 
 -- Check now, Clean up unless turned off, and Update (or a

@@ -74,6 +74,9 @@
     "estimate_no_fetch": "Download: nothing, everything is in the store already",
     "estimate_running": "Estimating download size… {seconds} s",
     "flatpak": "Flatpak updates: {count}",
+    "generation": "Generation {current} · {older} older",
+    "generation_closure": "Generation {current} · {older} older · system closure {closure}",
+    "generations": "{count} system generations",
     "inputs": "Flake inputs with new commits: {count}",
     "more_updates": "{hidden} more · show all {count} updates",
     "never_checked": "Not checked yet",
@@ -95,7 +98,8 @@
       "one": "Show the update in the details",
       "other": "Show all {count} updates in the details"
     },
-    "storage": "Nix store: {free} free of {size} · {generations} system generations",
+    "storage": "Nix store: {free} free of {size}",
+    "storage_used": "Nix store: {used} used · {free} free of {size}",
     "title": "NixOS Updates",
     "up_to_date": "Everything is up to date · checked {time}",
     "update": "Update"
@@ -164,6 +168,10 @@
     },
     "show_zero": {
       "label": "Show 0 when up to date"
+    },
+    "store_size": {
+      "description": "Shows how much space the whole Nix store takes. du reads every store path for it, which can take a minute or more on a large store; it runs at low priority, again only after the store changed and at most once an hour, right away after a cleanup.",
+      "label": "Store size"
     },
     "terminal": {
       "description": "Terminal command the Update button starts the update command with, for example: kitty --class nixos-updates -e. Include the option your terminal needs to run a command. Give it its own window class or app id, then match that in a compositor window rule to float it without affecting other terminals. Empty: Noctalia's default terminal.",

@@ -201,7 +201,7 @@ function render()
 			ui.button({ glyph = "close", variant = "ghost", onClick = "onCloseClicked" }),
 		}),
 		ui.column({ gap = 10 }, body),
-		view.storage(system) ~= nil and ui.label({ text = view.storage(system), fontSize = 11, color = "on_surface_variant", maxLines = 1 }) or nil,
+		view.storage(system),
 		ui.row({ align = "center", gap = 8 }, view.actions(result, function()
 			panel.close()
 		end)),
