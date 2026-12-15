@@ -74,13 +74,21 @@
     "estimate_no_fetch": "Download: nichts, alles schon im Store",
     "estimate_running": "Ermittle Download-Größe … {seconds} s",
     "flatpak": "Flatpak-Updates: {count}",
-    "generation": "Generation {current} · {older} ältere",
-    "generation_closure": "Generation {current} · {older} ältere · System-Closure {closure}",
-    "generations": "{count} Systemgenerationen",
     "inputs": "Flake-Inputs mit neuen Commits: {count}",
     "more_updates": "{hidden} weitere · alle {count} Updates anzeigen",
     "never_checked": "Noch nicht geprüft",
     "new_commit": "neuer Build",
+    "nix_closure": "Closure",
+    "nix_disk": "Platte",
+    "nix_free": "{free} frei",
+    "nix_generation": "Generation {current}",
+    "nix_generations": "{count} Generationen",
+    "nix_home": "Home Manager",
+    "nix_measuring": "wird gemessen…",
+    "nix_of": "von {size}",
+    "nix_older": "{count} ältere",
+    "nix_store": "Store",
+    "nix_system": "System",
     "no_package_list": "Paketversionen werden nicht verglichen (in den Einstellungen aus oder die Auswertung ist fehlgeschlagen).",
     "open_compare": "Commits zwischen beiden Revisionen öffnen",
     "open_details": "Vollständige Liste öffnen",
@@ -98,8 +106,6 @@
       "one": "Das Update in den Details anzeigen",
       "other": "Alle {count} Updates in den Details anzeigen"
     },
-    "storage": "Nix-Store: {free} frei von {size}",
-    "storage_used": "Nix-Store: {used} belegt · {free} frei von {size}",
     "title": "NixOS-Updates",
     "up_to_date": "Alles aktuell · geprüft {time}",
     "update": "Aktualisieren"
@@ -166,7 +172,7 @@
       "label": "0 anzeigen wenn aktuell"
     },
     "store_size": {
-      "description": "Zeigt, wie viel Platz der ganze Nix-Store belegt. Dafür liest du jeden Store-Pfad, was bei einem großen Store eine Minute oder länger dauern kann; es läuft mit niedriger Priorität, erneut nur nach einer Änderung am Store und höchstens einmal pro Stunde, nach einem Aufräumen sofort.",
+      "description": "Zeigt, wie viel Platz der ganze Nix-Store belegt. Dafür liest du jeden Store-Pfad, was bei einem großen Store eine Minute oder länger dauern kann; es läuft mit niedriger Priorität, erneut nur nach einer Änderung am Store und höchstens einmal pro Stunde, nach einem Aufräumen sofort. Ausgeschaltet läuft du nie.",
       "label": "Store-Größe"
     },
     "terminal": {

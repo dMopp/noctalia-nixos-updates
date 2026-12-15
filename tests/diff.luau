@@ -251,6 +251,7 @@ check("closure size", diff.closureSize("/nix/store/abc-nixos-system-host-26.05\t
 check("closure size, nothing", diff.closureSize(""), nil)
 check("closure size, error", diff.closureSize("error: path '/run/current-system' is not valid"), nil)
 check("generation", diff.generation("system-212-link\n"), 212)
+check("generation, home manager", diff.generation("home-manager-267-link"), 267)
 check("generation, absolute", diff.generation("/nix/var/nix/profiles/system-7-link"), 7)
 check("generation, store path", diff.generation("/nix/store/abc-nixos-system"), nil)
 check("du total", diff.duSize("118681122946\t/nix/store"), 118681122946)

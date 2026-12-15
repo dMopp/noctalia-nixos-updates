@@ -442,9 +442,10 @@ function M.closureSize(text)
 	return tonumber(tostring(text or ""):match("%s(%d+)%s*$"))
 end
 
--- Generation number from the system profile's link target, "system-212-link".
+-- Generation number from a profile's link target: "system-212-link",
+-- "home-manager-267-link".
 function M.generation(text)
-	return tonumber(tostring(text or ""):match("system%-(%d+)%-link%s*$"))
+	return tonumber(tostring(text or ""):match("%-(%d+)%-link%s*$"))
 end
 
 -- Bytes from du's total line for the store, "118681122946\t/nix/store".

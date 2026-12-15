@@ -217,44 +217,61 @@ function M.noteRows(notes)
 	return rows
 end
 
--- Store and system facts for the foot of both panels, one line each:
--- "Nix store: 110.5 GiB used · 1.0 TiB free of 1.8 TiB" (used only with the
--- store_size setting) and "Generation 212 · 128 older · system closure 23.9 GiB".
-function M.storageLines(system)
-	local lines = {}
-	if type(system) ~= "table" then
-		return lines
-	end
-	if system.size ~= nil then
-		table.insert(lines, noctalia.tr(system.store ~= nil and "panel.storage_used" or "panel.storage", {
-			used = M.bytes(system.store),
-			free = M.bytes(system.free),
-			size = M.bytes(system.size),
-		}))
-	end
-	if system.generation ~= nil then
-		table.insert(lines, noctalia.tr(system.closure ~= nil and "panel.generation_closure" or "panel.generation", {
-			current = tostring(system.generation),
-			older = tostring(system.older or 0),
-			closure = M.bytes(system.closure),
-		}))
-	elseif system.generations ~= nil then
-		table.insert(lines, noctalia.tr("panel.generations", { count = tostring(system.generations) }))
-	end
-	return lines
+-- One line of the Nix block, as a table row: glyph, name in a column of its
+-- own, value, and a note at the right edge.
+local function fact(glyph, name, value, note)
+	return ui.row({ align = "center", gap = 8 }, {
+		ui.glyph({ name = glyph, size = 15, color = "primary" }),
+		-- A fixed-width row around the name, so the values line up: a label's
+		-- own width does not hold it at that size.
+		ui.row({ width = 84 }, { ui.label({ text = name, fontSize = 12, color = "on_surface_variant", maxLines = 1 }) }),
+		ui.label({ text = value, fontSize = 12, color = "on_surface", flexGrow = 1, maxLines = 1 }),
+		note ~= nil and ui.label({ text = note, fontSize = 12, color = "on_surface_variant", textAlign = "end", maxLines = 1 }) or nil,
+	})
 end
 
--- The lines above as small labels, or nil without any.
+-- A profile's line: "Generation 214" and "130 older", or the count alone
+-- while the current one is not known yet.
+local function profileFact(glyph, name, p)
+	if p.generation ~= nil then
+		return fact(glyph, name, noctalia.tr("panel.nix_generation", { current = tostring(p.generation) }),
+			noctalia.tr("panel.nix_older", { count = tostring(p.older or 0) }))
+	end
+	return fact(glyph, name, noctalia.tr("panel.nix_generations", { count = tostring(p.count or 0) }))
+end
+
+-- Facts about Nix for both panels, as a block of its own between the status
+-- and the buttons: generations of the system and of Home Manager, size of the
+-- whole store and closure size of the running system, free space. Nil without
+-- any of it.
 function M.storage(system)
-	local lines = M.storageLines(system)
-	if #lines == 0 then
+	if type(system) ~= "table" then
 		return nil
 	end
-	local labels = {}
-	for _, text in ipairs(lines) do
-		table.insert(labels, ui.label({ text = text, fontSize = 11, color = "on_surface_variant", maxLines = 1 }))
+	local rows = {}
+	if type(system.system) == "table" then
+		table.insert(rows, profileFact("snowflake", noctalia.tr("panel.nix_system"), system.system))
 	end
-	return ui.column({ gap = 2 }, labels)
+	if type(system.home) == "table" then
+		table.insert(rows, profileFact("home", noctalia.tr("panel.nix_home"), system.home))
+	end
+	if system.store ~= nil then
+		table.insert(rows, fact("database", noctalia.tr("panel.nix_store"), M.bytes(system.store)))
+	elseif system.storeMeasuring then
+		table.insert(rows, fact("database", noctalia.tr("panel.nix_store"), noctalia.tr("panel.nix_measuring")))
+	end
+	if system.closure ~= nil then
+		table.insert(rows, fact("packages", noctalia.tr("panel.nix_closure"), M.bytes(system.closure)))
+	end
+	if system.size ~= nil then
+		table.insert(rows, fact("device-floppy", noctalia.tr("panel.nix_disk"),
+			noctalia.tr("panel.nix_free", { free = M.bytes(system.free) }),
+			noctalia.tr("panel.nix_of", { size = M.bytes(system.size) })))
+	end
+	if #rows == 0 then
+		return nil
+	end
+	return ui.column({ gap = 6, paddingV = 10, paddingH = 12, fill = "surface_container", radius = 12 }, rows)
 end
 
 -- Check now, Clean up unless turned off, and Update (or a

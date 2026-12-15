@@ -37,7 +37,7 @@ and nothing is built or installed. The details are in the
 
 | Version | Where | What |
 | --- | --- | --- |
-| 1.4.0 | this repo | current generation, older generations and closure size of the running system below the lists; optional size of the whole store (`store_size`) |
+| 1.4.0 | this repo | Nix facts below the lists: generations of the system and Home Manager, store size, closure size of the running system, free space (store size can be turned off with `store_size`) |
 | 1.3.2 | this repo | the panel always shows a button to the details window while an update is pending, also when every row fits |
 | 1.3.1 | this repo | the widget colors glyph and count instead of drawing a badge inside the capsule; option to fill the capsule where Noctalia supports it |
 | 1.3.0 | this repo | tack pins: checked like flake inputs, the **Update** button runs in the flake directory |

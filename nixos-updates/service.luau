@@ -487,12 +487,11 @@ noctalia.setUpdateInterval(60 * 1000)
 
 -- Restart and storage facts for the panel: the running and the current
 -- system's kernel, initrd and modules (NixOS keeps both under /run), free space
--- of the store's file system, system generations, the current one and the
--- closure size of the running system, and, when the settings ask for it, the
--- size of the whole store. Every tick, but without a process start where
--- nothing changed: each one forks the whole shell.
+-- of the store's file system, the size of the whole store, the closure size of
+-- the running system, and the generations of the system and of Home Manager.
+-- Every tick, but without a process start where nothing changed: each one
+-- forks the whole shell.
 local BOOTED, CURRENT = "/run/booted-system/", "/run/current-system/"
-local PROFILES = "/nix/var/nix/profiles"
 local system = {}
 -- readlink and nix path-info only after /run changed: switching to another
 -- system replaces the /run/current-system link, which changes the directory;
@@ -502,14 +501,28 @@ local reading = false
 -- Nothing is published before the first readlink answered, so a pending
 -- restart does not blink on after a moment.
 local rebootRead = false
--- The current generation (the system profile's link) only after the profiles
--- directory changed: a new generation, a rollback and a cleanup all replace
--- links in it.
-local profilesStamp = nil
-local readingGeneration = false
 local readingClosure = false
 
--- Size of the whole store, only with the store_size setting: du reads every
+-- Profiles whose generations the panel shows: <dir>/<link> points to the
+-- current generation, <dir>/<link>-<n>-link are all of them. Home Manager keeps
+-- its profile under ~/.local/state since Nix 2.14, before that under per-user;
+-- without either it is left out. The current generation is read only after the
+-- profile directory changed: a new generation, a rollback and a cleanup all
+-- replace links in it.
+local home = noctalia.expandPath("~")
+local profiles = {
+	{ key = "system", link = "system", dirs = { "/nix/var/nix/profiles" } },
+	{
+		key = "home",
+		link = "home-manager",
+		dirs = {
+			noctalia.expandPath("~/.local/state/nix/profiles"),
+			"/nix/var/nix/profiles/per-user/" .. tostring(home):match("([^/]+)/*$"),
+		},
+	},
+}
+
+-- Size of the whole store (setting store_size, on by default): du reads every
 -- store path, which takes from seconds to minutes, so it runs at low priority,
 -- only after the store changed (its directory gets a new or one fewer entry)
 -- and then at most once an hour, except right after a cleanup freed space.
@@ -528,7 +541,26 @@ local measureStarted = 0
 local measureId = 0
 
 local function storeEnabled()
-	return config("store_size", false) == true
+	return config("store_size", true) == true
+end
+
+-- A profile as the panel shows it: { generation, older, count }, or nil
+-- without the profile. Older: generations before the current one, what a
+-- cleanup may delete, depending on its rules (nix.gc.options).
+local function profileFacts(p)
+	if p.dir == nil then
+		return nil
+	end
+	local older = nil
+	if p.generation ~= nil then
+		older = 0
+		for _, n in ipairs(p.numbers or {}) do
+			if n < p.generation then
+				older += 1
+			end
+		end
+	end
+	return { generation = p.generation, older = older, count = #(p.numbers or {}) }
 end
 
 -- Published only when it changed, so widget and panels do not redraw for
@@ -539,39 +571,34 @@ local function sendSystem()
 		return
 	end
 	local reboot = system.reboot
-	local storeBytes = storeEnabled() and store ~= nil and store.bytes or nil
-	-- Generations older than the current one: what a cleanup may delete,
-	-- depending on its rules (nix.gc.options).
-	local older = nil
-	if system.generation ~= nil then
-		older = 0
-		for _, n in ipairs(system.numbers or {}) do
-			if n < system.generation then
-				older += 1
-			end
-		end
-	end
-	-- Sizes as the panel shows them: the bytes change all the time.
-	local key = table.concat({
+	local enabled = storeEnabled()
+	local storeBytes = enabled and store ~= nil and store.bytes or nil
+	local gens = {}
+	local key = {
+		-- Sizes as the panel shows them: the bytes change all the time.
 		system.free ~= nil and view.bytes(system.free) or "",
 		system.size ~= nil and view.bytes(system.size) or "",
-		tostring(system.generations),
-		tostring(system.generation),
-		tostring(older),
 		system.closure ~= nil and view.bytes(system.closure) or "",
 		storeBytes ~= nil and view.bytes(storeBytes) or "",
+		tostring(enabled and measuring),
 		type(reboot) == "table" and (reboot.running .. "\n" .. reboot.installed) or "",
-	}, "|")
-	if key ~= systemSent then
-		systemSent = key
+	}
+	for _, p in ipairs(profiles) do
+		local facts = profileFacts(p)
+		gens[p.key] = facts
+		table.insert(key, facts ~= nil and (tostring(facts.generation) .. "/" .. tostring(facts.older) .. "/" .. facts.count) or "-")
+	end
+	local joined = table.concat(key, "|")
+	if joined ~= systemSent then
+		systemSent = joined
 		noctalia.state.set(SYSTEM_KEY, {
 			free = system.free,
 			size = system.size,
-			generations = system.generations,
-			generation = system.generation,
-			older = older,
 			closure = system.closure,
 			store = storeBytes,
+			storeMeasuring = enabled and storeBytes == nil and measuring or nil,
+			system = gens.system,
+			home = gens.home,
 			reboot = reboot,
 		})
 	end
@@ -624,16 +651,52 @@ local function readClosure()
 	end
 end
 
-local function readGeneration()
-	readingGeneration = true
-	local started = noctalia.runAsync({ "readlink", PROFILES .. "/system" }, function(r)
-		readingGeneration = false
-		system.generation = r.exitCode == 0 and diff.generation(r.stdout) or nil
+local function readGeneration(p)
+	p.reading = true
+	local started = noctalia.runAsync({ "readlink", p.dir .. "/" .. p.link }, function(r)
+		p.reading = false
+		p.generation = r.exitCode == 0 and diff.generation(r.stdout) or nil
 		sendSystem()
 	end)
 	if not started then
-		readingGeneration = false
-		profilesStamp = nil
+		p.reading = false
+		p.stamp = nil
+	end
+end
+
+-- Generations of one profile: listed every tick (no process), the current one
+-- read again only after its directory changed.
+local function refreshProfile(p)
+	local dir = nil
+	for _, candidate in ipairs(p.dirs) do
+		if noctalia.fileExists(candidate .. "/" .. p.link) then
+			dir = candidate
+			break
+		end
+	end
+	if dir ~= p.dir then
+		p.dir = dir
+		p.stamp = nil
+		p.generation = nil
+	end
+	if dir == nil then
+		p.numbers = nil
+		return
+	end
+	local numbers = {}
+	local pattern = "^" .. p.link:gsub("%-", "%%-") .. "%-(%d+)%-link$"
+	local names = noctalia.listDir(dir)
+	for _, name in ipairs(type(names) == "table" and names or {}) do
+		local n = tostring(name):match(pattern)
+		if n ~= nil then
+			table.insert(numbers, tonumber(n))
+		end
+	end
+	p.numbers = numbers
+	local stamp = mtime(dir)
+	if not p.reading and stamp ~= p.stamp then
+		p.stamp = stamp
+		readGeneration(p)
 	end
 end
 
@@ -698,21 +761,8 @@ local function refreshStore()
 end
 
 local function refreshSystem()
-	local numbers = {}
-	local names = noctalia.listDir(PROFILES)
-	for _, name in ipairs(type(names) == "table" and names or {}) do
-		local n = tostring(name):match("^system%-(%d+)%-link$")
-		if n ~= nil then
-			table.insert(numbers, tonumber(n))
-		end
-	end
-	system.generations = #numbers
-	system.numbers = numbers
-
-	local profiles = mtime(PROFILES)
-	if not readingGeneration and profiles ~= profilesStamp then
-		profilesStamp = profiles
-		readGeneration()
+	for _, p in ipairs(profiles) do
+		refreshProfile(p)
 	end
 
 	local run = noctalia.fileInfo("/run")
