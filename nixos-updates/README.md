@@ -32,6 +32,9 @@ the panel's **Update** button.
 - `systemctl`, `journalctl` and `nix-collect-garbage` for the **Clean up** button (systemd and Nix).
 - `df` for the free space of the Nix store (coreutils), only where Noctalia's
   system monitor is not running; otherwise the plugin reads it from there.
+- `du` and `nice` (coreutils) for the size of the whole store, unless
+  `store_size` is off. Optional: `ionice` (util-linux) to run it at idle I/O
+  priority; without it `du` runs with `nice` only.
 - Optional: `xdg-open` to open changelogs and commit comparisons from the panels.
 
 ## Usage
