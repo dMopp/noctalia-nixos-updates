@@ -35,14 +35,14 @@ and nothing is built or installed. The details are in the
 
 ## Versions
 
-| Version | Where | What |
+| Version | PR | What |
 | --- | --- | --- |
-| 1.4.0 | this repo | Nix facts below the lists: generations of the system and Home Manager, store size, closure size of the running system, free space (store size can be turned off with `store_size`) |
-| 1.3.2 | this repo | the panel always shows a button to the details window while an update is pending, also when every row fits |
-| 1.3.1 | this repo | the widget colors glyph and count instead of drawing a badge inside the capsule; option to fill the capsule where Noctalia supports it |
-| 1.3.0 | this repo | tack pins: checked like flake inputs, the **Update** button runs in the flake directory |
-| 1.2.3 | community-plugins | optional `path:` flake, symlinked flake directory (`/etc/nixos`) |
-| 1.2.0 | community-plugins | **Clean up**, restart hint, download estimate, Home Manager |
+| 1.4.0 | [![#1851](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1851?label=%231851)](https://github.com/noctalia-dev/community-plugins/pull/1851) | Nix facts below the lists: generations of the system and Home Manager, store size, closure size of the running system, free space (store size can be turned off with `store_size`) |
+| 1.3.2 | [![#1851](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1851?label=%231851)](https://github.com/noctalia-dev/community-plugins/pull/1851) | the panel always shows a button to the details window while an update is pending, also when every row fits |
+| 1.3.1 | [![#1683](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1683?label=%231683)](https://github.com/noctalia-dev/community-plugins/pull/1683) | the widget colors glyph and count instead of drawing a badge inside the capsule; option to fill the capsule where Noctalia supports it |
+| 1.3.0 | [![#1683](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1683?label=%231683)](https://github.com/noctalia-dev/community-plugins/pull/1683) | tack pins: checked like flake inputs, the **Update** button runs in the flake directory |
+| 1.2.3 | [![#1574](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1574?label=%231574)](https://github.com/noctalia-dev/community-plugins/pull/1574) | optional `path:` flake, symlinked flake directory (`/etc/nixos`) |
+| 1.2.0 | [![#1358](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1358?label=%231358)](https://github.com/noctalia-dev/community-plugins/pull/1358) | **Clean up**, restart hint, download estimate, Home Manager |
 
 ## Local use
 
