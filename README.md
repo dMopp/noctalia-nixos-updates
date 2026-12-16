@@ -37,6 +37,7 @@ and nothing is built or installed. The details are in the
 
 | Version | PR | What |
 | --- | --- | --- |
+| 1.4.1 | | fix: the panel no longer cuts off the facts and buttons; one section is open at a time and lists fewer rows ([#4](https://github.com/dMopp/noctalia-nixos-updates/issues/4)) |
 | 1.4.0 | [![#1851](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1851?label=%231851)](https://github.com/noctalia-dev/community-plugins/pull/1851) | Nix facts below the lists: generations of the system and Home Manager, store size, closure size of the running system, free space (store size can be turned off with `store_size`) |
 | 1.3.2 | [![#1851](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1851?label=%231851)](https://github.com/noctalia-dev/community-plugins/pull/1851) | the panel always shows a button to the details window while an update is pending, also when every row fits |
 | 1.3.1 | [![#1683](https://img.shields.io/github/pulls/detail/state/noctalia-dev/community-plugins/1683?label=%231683)](https://github.com/noctalia-dev/community-plugins/pull/1683) | the widget colors glyph and count instead of drawing a badge inside the capsule; option to fill the capsule where Noctalia supports it |
