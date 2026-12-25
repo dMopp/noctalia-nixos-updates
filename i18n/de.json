@@ -172,7 +172,7 @@
       "label": "0 anzeigen wenn aktuell"
     },
     "store_size": {
-      "description": "Zeigt, wie viel Platz der ganze Nix-Store belegt. Dafür liest du jeden Store-Pfad, was bei einem großen Store eine Minute oder länger dauern kann; es läuft mit niedriger Priorität, erneut nur nach einer Änderung am Store und höchstens einmal pro Stunde, nach einem Aufräumen sofort. Ausgeschaltet läuft du nie.",
+      "description": "Zeigt, wie viel Platz der ganze Nix-Store belegt. Dafür liest der Befehl „du“ jeden Store-Pfad, was bei einem großen Store eine Minute oder länger dauern kann. Er läuft mit niedriger Priorität, erneut nur nach einer Änderung am Store und höchstens einmal am Tag, nach dem Knopf zum Aufräumen sofort. Ausgeschaltet läuft der Befehl nie.",
       "label": "Store-Größe"
     },
     "terminal": {
